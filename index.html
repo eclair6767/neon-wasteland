@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07100d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEON WASTELAND">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>NEON WASTELAND</title>
+
+<style>
+:root {
+  --bg:#07100d; --panel:#101d18; --green:#7cff6b;
+  --cyan:#45eaff; --red:#ff5555; --gold:#ffd166;
+  --text:#eaffea;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; overflow:hidden;
+  touch-action:none;
+}
+button {
+  background:#183328; color:white; border:1px solid #47745b;
+  border-radius:9px; padding:10px; font-weight:bold;
+}
+button:active { background:#356448; }
+#game { width:100vw; height:100dvh; display:flex; flex-direction:column; }
+header {
+  height:48px; display:flex; align-items:center; justify-content:space-between;
+  padding:5px 12px; background:#0b1711; border-bottom:1px solid #31533d;
+}
+.logo { color:var(--green); font-weight:900; letter-spacing:2px; }
+#stats {
+  display:flex; gap:9px; font-size:11px; flex-wrap:wrap;
+}
+#world { flex:1; position:relative; min-height:0; }
+canvas { width:100%; height:100%; display:block; background:#17251c; }
+#message {
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  background:#07100ddd; border:1px solid #47745b; padding:8px 12px;
+  border-radius:8px; font-size:12px; pointer-events:none;
+  text-align:center; max-width:90%;
+}
+#menu {
+  position:absolute; top:8px; right:8px; display:flex; gap:5px;
+}
+#menu button { padding:7px; font-size:11px; }
+#panel {
+  display:none; position:absolute; inset:48px 8px 8px;
+  background:#08130ff5; border:1px solid #47745b; border-radius:12px;
+  padding:12px; overflow:auto; z-index:5;
+}
+#panel h2 { color:var(--green); margin:4px 0 12px; }
+#panel button { margin:3px; }
+#panel .close { float:right; }
+#bottom {
+  min-height:112px; background:#0b1711; border-top:1px solid #31533d;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px; gap:8px;
+}
+#controls { display:flex; align-items:center; gap:8px; }
+#stick {
+  width:96px; height:96px; border-radius:50%;
+  border:2px solid #56816a; background:#14291e;
+  position:relative; touch-action:none;
+}
+#nub {
+  position:absolute; width:38px; height:38px; border-radius:50%;
+  background:#7cff6b99; border:2px solid var(--green);
+  left:27px; top:27px;
+}
+.actions { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; }
+.actions button { min-width:65px; min-height:43px; font-size:11px; }
+#tabs { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
+#tabs button { font-size:10px; padding:8px 6px; }
+.bar { height:7px; background:#26372c; border-radius:5px; overflow:hidden; }
+.fill { height:100%; background:var(--green); }
+.item {
+  border:1px solid #355440; border-radius:8px; padding:9px;
+  margin:5px 0; display:flex; justify-content:space-between; gap:8px;
+}
+.small { color:#a7c3ae; font-size:12px; }
+.danger { color:var(--red); }
+.good { color:var(--green); }
+@media (orientation:portrait) {
+  #bottom { min-height:125px; }
+  #stick { width:88px; height:88px; }
+}
+</style>
+</head>
+
+<body>
+<div id="game">
+<header>
+  <div class="logo">☢ NEON WASTELAND</div>
+  <div id="stats">
+    <span>❤️ <b id="hp">100</b></span>
+    <span>🍖 <b id="food">100</b></span>
+    <span>💧 <b id="water">100</b></span>
+    <span>⚡ <b id="stamina">100</b></span>
+    <span>¢ <b id="credits">100</b></span>
+  </div>
+</header>
+
+<div id="world">
+  <canvas id="canvas"></canvas>
+  <div id="message">Bienvenue dans les Terres désolées. Explore et construis ton avenir.</div>
+  <div id="menu">
+    <button onclick="openPanel('map')">🗺 Carte</button>
+    <button onclick="openPanel('settings')">⚙</button>
+  </div>
+  <div id="panel">
+    <button class="close" onclick="closePanel()">FERMER ✕</button>
+    <div id="panelContent"></div>
+  </div>
+</div>
+
+<div id="bottom">
+  <div id="controls">
+    <div id="stick"><div id="nub"></div></div>
+  </div>
+  <div id="tabs">
+    <button onclick="openPanel('inventory')">🎒 Sac</button>
+    <button onclick="openPanel('craft')">🔧 Fabriquer</button>
+    <button onclick="openPanel('team')">👥 Équipe</button>
+    <button onclick="openPanel('base')">🏠 Base</button>
+    <button onclick="openPanel('factions')">⚔ Factions</button>
+    <button onclick="openPanel('vehicle')">🚙 Véhicule</button>
+  </div>
+  <div class="actions">
+    <button onclick="attack()">🔫 TIRER</button>
+    <button onclick="interact()">✋ ACTION</button>
+    <button onclick="toggleAim()">🎯 VISER</button>
+    <button onclick="jump()">⬆ SAUT</button>
+  </div>
+</div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = canvas.clientWidth * devicePixelRatio;
+  canvas.height = canvas.clientHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+window.addEventListener("resize",resize);
+resize();
+
+const initialState = {
+  player:{x:0,y:0,hp:100,food:100,water:100,sleep:100,temp:22,stamina:100,level:1,xp:0},
+  credits:100, iron:40, wood:30, cloth:10, medicine:3, ammo:20,
+  inventory:[], maxSlots:24, maxWeight:30,
+  companions:[
+    {name:"Maya",role:"Médecin",hp:100,active:true},
+    {name:"Darius",role:"Mécanicien",hp:100,active:true},
+    {name:"Raven",role:"Éclaireuse",hp:100,active:true}
+  ],
+  base:{level:1,survivors:12,food:30,water:30,buildings:["Abri"]},
+  faction:{Nomades:0,Sentinelles:0,Forge:-10},
+  territories:{Plaine:true,Ruines:false,Desert:false,Foret:false},
+  vehicle:{owned:true,name:"Éclaireur",fuel:60,storage:20,armor:1,weapon:false},
+  enemies:[],
+  camera:"third",
+  aim:false,
+  day:1,
+  zone:"Plaine",
+  kills:0
+};
+
+let state = JSON.parse(JSON.stringify(initialState));
+let keys = {};
+let joy = {x:0,y:0};
+let messageTimer;
+let lastTime = 0;
+let enemies = [
+  {x:180,y:80,hp:60,alive:true},
+  {x:-180,y:-120,hp:60,alive:true},
+  {x:280,y:-180,hp:60,alive:true}
+];
+
+function save() {
+  localStorage.setItem("neon_wasteland_save",JSON.stringify(state));
+  notify("Sauvegarde effectuée.");
+}
+function load() {
+  const saved = localStorage.getItem("neon_wasteland_save");
+  if(saved) {
+    try { state = {...state,...JSON.parse(saved)}; }
+    catch(e) { console.warn("Sauvegarde illisible"); }
+  }
+}
+function notify(text) {
+  const el=document.getElementById("message");
+  el.textContent=text; el.style.display="block";
+  clearTimeout(messageTimer);
+  messageTimer=setTimeout(()=>el.style.display="none",2600);
+}
+function updateHUD() {
+  ["hp","food","water","stamina","credits"].forEach(id=>{
+    document.getElementById(id).textContent=
+      id==="credits"?state.credits:Math.round(state.player[id]);
+  });
+}
+function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
+
+function draw() {
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  const zoom=state.aim?1.7:1;
+  ctx.translate(w/2,h/2);
+  ctx.scale(zoom,zoom);
+  ctx.translate(-state.player.x,-state.player.y);
+
+  // Terrain et grille
+  ctx.fillStyle="#1a3022";
+  ctx.fillRect(-1500,-1500,3000,3000);
+  ctx.strokeStyle="#294632"; ctx.lineWidth=1;
+  for(let x=-1500;x<1500;x+=60) {
+    ctx.beginPath();ctx.moveTo(x,-1500);ctx.lineTo(x,1500);ctx.stroke();
+  }
+  for(let y=-1500;y<1500;y+=60) {
+    ctx.beginPath();ctx.moveTo(-1500,y);ctx.lineTo(1500,y);ctx.stroke();
+  }
+
+  // Bâtiments et ruines
+  for(let i=0;i<18;i++) {
+    const x=(i*173)%1100-550, y=(i*239)%1000-500;
+    ctx.fillStyle=i%2?"#45534a":"#38483d";
+    ctx.fillRect(x,y,48,38);
+    ctx.strokeStyle="#91a88e";ctx.strokeRect(x,y,48,38);
+  }
+
+  // Ressources
+  for(let i=0;i<24;i++) {
+    const x=(i*131)%900-450,y=(i*197)%850-425;
+    ctx.fillStyle=i%3===0?"#a5a5a5":i%3===1?"#a47a4d":"#70b86b";
+    ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+  }
+
+  // Ennemis
+  enemies.forEach(e=>{
+    if(!e.alive)return;
+    ctx.fillStyle="#d94a4a";
+    ctx.beginPath();ctx.arc(e.x,e.y,13,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.fillRect(e.x-12,e.y-22,24,3);
+    ctx.fillStyle="#ff5555";ctx.fillRect(e.x-12,e.y-22,24*(e.hp/60),3);
+  });
+
+  // Compagnons
+  state.companions.filter(c=>c.active).forEach((c,i)=>{
+    ctx.fillStyle=["#48d9ff","#e7c35c","#bd7cff"][i];
+    ctx.beginPath();
+    ctx.arc(state.player.x+(i-1)*23,state.player.y+25,8,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // Kayl
+  ctx.fillStyle="#7cff6b";
+  ctx.beginPath();ctx.arc(state.player.x,state.player.y,13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#07100d";
+  ctx.fillRect(state.player.x-4,state.player.y-3,8,5);
+
+  ctx.restore();
+
+  ctx.fillStyle="#c6e7c9";ctx.font="12px Arial";
+  ctx.fillText("Zone : "+state.zone,12,18);
+  ctx.fillText("Jour "+state.day,12,35);
+  ctx.fillText("Kayl • Niveau "+state.player.level,12,52);
+}
+
+function move(dx,dy) {
+  const p=state.player;
+  const speed=state.vehicle.owned && driving?3.5:2.2;
+  p.x+=dx*speed;p.y+=dy*speed;
+}
+let driving=false;
+let jumping=false;
+
+function loop(time) {
+  const dt=Math.min((time-lastTime)/1000,0.05)||0;
+  lastTime=time;
+  let dx=joy.x,dy=joy.y;
+  if(keys["ArrowUp"]||keys["z"]||keys["w"])dy-=1;
+  if(keys["ArrowDown"]||keys["s"])dy+=1;
+  if(keys["ArrowLeft"]||keys["q"]||keys["a"])dx-=1;
+  if(keys["ArrowRight"]||keys["d"])dx+=1;
+  const len=Math.hypot(dx,dy)||1;
+  if(dx||dy)move(dx/len,dy/len);
+
+  state.player.stamina=Math.min(100,state.player.stamina+dt*1.5);
+  updateHUD();draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("keydown",e=>{keys[e.key]=true;});
+window.addEventListener("keyup",e=>{keys[e.key]=false;});
+
+const stick=document.getElementById("stick");
+const nub=document.getElementById("nub");
+let stickPointer=null;
+function setStick(e) {
+  const r=stick.getBoundingClientRect();
+  let x=e.clientX-(r.left+r.width/2);
+  let y=e.clientY-(r.top+r.height/2);
+  const max=29, len=Math.hypot(x,y);
+  if(len>max){x=x/len*max;y=y/len*max;}
+  joy.x=x/max;joy.y=y/max;
+  nub.style.transform=`translate(${x}px,${y}px)`;
+}
+stick.addEventListener("pointerdown",e=>{
+  stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e);
+});
+stick.addEventListener("pointermove",e=>{
+  if(e.pointerId===stickPointer)setStick(e);
+});
+function resetStick(){
+  stickPointer=null;joy={x:0,y:0};nub.style.transform="translate(0,0)";
+}
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+
+function attack() {
+  const p=state.player;
+  if(state.ammo<=0){notify("Plus de munitions.");return;}
+  state.ammo--;
+  let target=null,best=95;
+  enemies.forEach(e=>{
+    if(!e.alive)return;
+    const d=distance(p,e);
+    if(d<best){best=d;target=e;}
+  });
+  if(target) {
+    target.hp-=55;
+    notify("Tir réussi : 55 dégâts !");
+    if(target.hp<=0) {
+      target.alive=false;state.kills++;state.credits+=15;
+      state.player.xp+=25;
+      notify("Pillard éliminé. +15 crédits et +25 XP.");
+      if(state.player.xp>=100) {
+        state.player.level++;state.player.xp-=100;
+        notify("Niveau supérieur !");
+      }
+    }
+  } else notify("Aucun ennemi à portée.");
+  updateHUD();
+}
+function interact() {
+  let r=Math.random();
+  if(r<.35){state.iron+=5;notify("+5 fer récupéré.");}
+  else if(r<.65){state.wood+=5;notify("+5 bois récupéré.");}
+  else if(r<.85){state.credits+=10;notify("+10 crédits trouvés.");}
+  else {state.cloth+=2;notify("+2 tissus récupérés.");}
+  save();
+}
+function jump(){jumping=true;notify("Kayl saute.");setTimeout(()=>jumping=false,400);}
+function toggleAim() {
+  state.aim=!state.aim;
+  if(state.aim)state.camera="first";
+  notify(state.aim?"Visée : caméra rapprochée.":"Caméra normale.");
+}
+function toggleCamera() {
+  state.camera=state.camera==="third"?"first":"third";
+  notify("Caméra : "+(state.camera==="first"?"première personne":"troisième personne"));
+}
+
+function openPanel(type) {
+  const panel=document.getElementById("panel");
+  const content=document.getElementById("panelContent");
+  panel.style.display="block";
+  let html="";
+  const btn=(label,fn)=>`<button onclick="${fn}">${label}</button>`;
+
+  if(type==="inventory") {
+    html="<h2>🎒 Inventaire de Kayl</h2>";
+    html+=`<p>24 emplacements • Charge maximale : 30 kg</p>
+    <p>Fer : ${state.iron} • Bois : ${state.wood} • Tissu : ${state.cloth}</p>
+    <p>Munitions : ${state.ammo} • Médicaments : ${state.medicine}</p>
+    <p>Crédits : ${state.credits}</p>`;
+    html+=btn("Utiliser un médicament","useMedicine()");
+    html+=btn("Manger","eat()");
+    html+=btn("Boire","drink()");
+  }
+
+  if(type==="craft") {
+    html="<h2>🔧 Fabrication</h2>";
+    html+=`<div class="item"><span>Fusil artisanal<br><small>55 dégâts par tir</small></span>
+    ${btn("Fabriquer","craftGun()")}</div>`;
+    html+="<p>Coût : 25 fer et 100 crédits.</p>";
+    html+=`<div class="item"><span>Médicament</span>${btn("Fabriquer","craftMed()")}</div>`;
+    html+="<p>Coût : 5 tissus et 10 crédits.</p>";
+    html+=`<div class="item"><span>Munitions (10)</span>${btn("Fabriquer","craftAmmo()")}</div>`;
+    html+="<p>Coût : 5 fer et 10 crédits.</p>";
+  }
+
+  if(type==="team") {
+    html="<h2>👥 Équipe de Kayl</h2>";
+    state.companions.forEach((c,i)=>{
+      html+=`<div class="item"><span><b>${c.name}</b><br>${c.role}<br>PV : ${c.hp}</span>
+      <span>${c.active?"ACTIF":"AU REPOS"}</span></div>`;
+    });
+    html+="<p>3 compagnons actifs avec Kayl.</p>";
+  }
+
+  if(type==="base") {
+    html="<h2>🏠 Communauté</h2>";
+    html+=`<p>Niveau de base : ${state.base.level}</p>
+    <p>Survivants : ${state.base.survivors}</p>
+    <p>Capacité : illimitée</p>
+    <p>Réserves : ${state.base.food} nourriture, ${state.base.water} eau.</p>`;
+    html+=btn("Recruter un survivant (50 crédits)","recruit()");
+    html+=btn("Construire un dortoir (30 bois)","build('Dortoir',30)");
+    html+=btn("Construire une infirmerie (25 fer)","build('Infirmerie',25)");
+    html+=btn("Construire un atelier (25 fer)","build('Atelier',25)");
+    html+=btn("Construire une cantine (20 bois)","build('Cantine',20)");
+  }
+
+  if(type==="factions") {
+    html="<h2>⚔ Factions</h2>";
+    for(const f in state.faction) {
+      html+=`<div class="item"><b>${f}</b><span>Réputation : ${state.faction[f]}</span></div>`;
+    }
+    html+="<p>Les relations évoluent selon tes décisions. Les factions peuvent entrer en guerre et conquérir des territoires.</p>";
+    html+=btn("Aider les Nomades (+10)","reputation('Nomades',10)");
+    html+=btn("Aider les Sentinelles (+10)","reputation('Sentinelles',10)");
+    html+=btn("Provoquer la Forge (-10)","reputation('Forge',-10)");
+    html+=btn("Voir les territoires","openPanel('map')");
+  }
+
+  if(type==="vehicle") {
+    html="<h2>🚙 Véhicule</h2>";
+    html+=`<p>${state.vehicle.name}</p><p>Carburant : ${state.vehicle.fuel}%</p>
+    <p>Stockage : ${state.vehicle.storage} kg</p>
+    <p>Blindage : niveau ${state.vehicle.armor}</p>
+    <p>Arme montée : ${state.vehicle.weapon?"Oui":"Non"}</p>`;
+    html+=btn(driving?"Arrêter le véhicule":"Conduire","drive()");
+    html+=btn("Personnaliser (+50 crédits)","customize()");
+    html+=btn("Ajouter une arme montée (30 fer, 100 crédits)","mountWeapon()");
+    html+=btn("Faire le plein (20 crédits)","refuel()");
+    html+=btn("Combattre avec le véhicule","vehicleAttack()");
+  }
+
+  if(type==="map") {
+    html="<h2>🗺 Carte du monde</h2>";
+    html+=`<p>Zone actuelle : ${state.zone}</p>`;
+    ["Plaine","Ruines","Desert","Foret"].forEach(z=>{
+      html+=`<div class="item"><span>${z} ${state.territories[z]?"✓":"🔒"}</span>
+      ${btn("Explorer","travel('"+z+"')")}</div>`;
+    });
+  }
+
+  if(type==="settings") {
+    html="<h2>⚙ Paramètres</h2>";
+    html+=btn("Sauvegarder","save()");
+    html+=btn("Charger la sauvegarde","loadAndRefresh()");
+    html+=btn("Changer de caméra","toggleCamera()");
+    html+=btn("Nouvelle sauvegarde","newSave()");
+    html+="<p>3 emplacements de sauvegarde sont prévus dans cette version.</p>";
+  }
+
+  content.innerHTML=html;
+}
+function closePanel(){document.getElementById("panel").style.display="none";}
+
+function useMedicine(){
+  if(state.medicine<=0)return notify("Aucun médicament.");
+  state.medicine--;state.player.hp=Math.min(100,state.player.hp+35);
+  refreshPanel();
+}
+function eat(){
+  state.player.food=Math.min(100,state.player.food+30);
+  notify("Tu as mangé.");refreshPanel();
+}
+function drink(){
+  state.player.water=Math.min(100,state.player.water+35);
+  notify("Tu as bu.");refreshPanel();
+}
+function craftGun(){
+  if(state.iron<25||state.credits<100)return notify("Ressources insuffisantes.");
+  state.iron-=25;state.credits-=100;state.ammo+=10;
+  notify("Fusil artisanal fabriqué : 55 dégâts par tir.");
+  refreshPanel();
+}
+function craftMed(){
+  if(state.cloth<5||state.credits<10)return notify("Ressources insuffisantes.");
+  state.cloth-=5;state.credits-=10;state.medicine++;
+  refreshPanel();
+}
+function craftAmmo(){
+  if(state.iron<5||state.credits<10)return notify("Ressources insuffisantes.");
+  state.iron-=5;state.credits-=10;state.ammo+=10;
+  refreshPanel();
+}
+function recruit(){
+  if(state.credits<50)return notify("Pas assez de crédits.");
+  state.credits-=50;state.base.survivors++;
+  refreshPanel();
+}
+function build(name,cost){
+  const material=name==="Dortoir"||name==="Cantine"?"wood":"iron";
+  if(state[material]<cost)return notify("Matériaux insuffisants.");
+  state[material]-=cost;state.base.buildings.push(name);
+  state.base.level++;
+  refreshPanel();
+}
+function reputation(name,value){
+  state.faction[name]=Math.max(-100,Math.min(100,state.faction[name]+value));
+  refreshPanel();
+}
+function travel(zone){
+  if(zone!=="Plaine"&&!state.territories[zone]) {
+    if(state.player.level<2)return notify("Niveau 2 requis pour cette zone.");
+    state.territories[zone]=true;
+  }
+  state.zone=zone;state.player.x=0;state.player.y=0;
+  enemies.forEach(e=>{e.alive=true;e.hp=60;});
+  notify("Tu explores : "+zone);
+  closePanel();
+}
+function drive(){
+  if(!state.vehicle.owned)return notify("Aucun véhicule.");
+  if(state.vehicle.fuel<=0)return notify("Plus de carburant.");
+  driving=!driving;notify(driving?"Tu conduis.":"Tu descends du véhicule.");
+  closePanel();
+}
+function customize(){
+  if(state.credits<50)return notify("Pas assez de crédits.");
+  state.credits-=50;state.vehicle.armor++;
+  refreshPanel();
+}
+function mountWeapon(){
+  if(state.iron<30||state.credits<100)return notify("Ressources insuffisantes.");
+  state.iron-=30;state.credits-=100;state.vehicle.weapon=true;
+  refreshPanel();
+}
+function refuel(){
+  if(state.credits<20)return notify("Pas assez de crédits.");
+  state.credits-=20;state.vehicle.fuel=100;refreshPanel();
+}
+function vehicleAttack(){
+  if(!state.vehicle.weapon)return notify("Aucune arme montée.");
+  const e=enemies.find(e=>e.alive&&distance(state.player,e)<180);
+  if(e){e.hp-=80;if(e.hp<=0){e.alive=false;state.kills++;state.credits+=15;}notify("Arme du véhicule : attaque !");}
+  else notify("Aucune cible à portée.");
+}
+function refreshPanel(){
+  const p=document.getElementById("panel");
+  const wasOpen=p.style.display==="block";
+  if(wasOpen)openPanel("inventory");
+  updateHUD();save();
+}
+function loadAndRefresh(){load();updateHUD();closePanel();notify("Sauvegarde chargée.");}
+function newSave(){
+  if(!confirm("Effacer la sauvegarde actuelle ?"))return;
+  state=JSON.parse(JSON.stringify(initialState));
+  save();updateHUD();closePanel();notify("Nouvelle partie.");
+}
+
+// Survie : les besoins diminuent progressivement.
+setInterval(()=>{
+  state.player.food=Math.max(0,state.player.food-0.18);
+  state.player.water=Math.max(0,state.player.water-0.28);
+  state.player.sleep=Math.max(0,state.player.sleep-0.08);
+  if(state.player.food===0||state.player.water===0||state.player.sleep===0)
+    state.player.hp=Math.max(0,state.player.hp-1);
+  if(state.player.hp===0)notify("Kayl est à terre. La partie continue après récupération.");
+  if(driving&&state.vehicle.fuel>0)state.vehicle.fuel=Math.max(0,state.vehicle.fuel-1);
+  updateHUD();
+},5000);
+
+setInterval(()=>save(),30000);
+
+load();
+updateHUD();
+if("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js")
+    .catch(err=>console.log("Service worker :",err)));
+}
+</script>
+</body>
+</html>

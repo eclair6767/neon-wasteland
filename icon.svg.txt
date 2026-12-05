@@ -1,0 +1,17 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#07100d"/>
+  <circle cx="256" cy="256" r="180" fill="none"
+          stroke="#7cff6b" stroke-width="20"/>
+  <circle cx="256" cy="256" r="35" fill="#7cff6b"/>
+  <path d="M256 76 L310 195 L256 220 L202 195 Z"
+        fill="#7cff6b"/>
+  <path d="M412 346 L278 330 L270 270 L324 240 Z"
+        fill="#7cff6b"/>
+  <path d="M100 346 L234 330 L242 270 L188 240 Z"
+        fill="#7cff6b"/>
+  <text x="256" y="455" font-size="35" text-anchor="middle"
+        font-family="Arial" font-weight="bold" fill="#7cff6b">
+    NEON
+  </text>
+</svg>

@@ -1,0 +1,22 @@
+
+{
+  "id": "./",
+  "name": "NEON WASTELAND",
+  "short_name": "NEON",
+  "description": "Survis, explore et bâtis ta communauté dans un monde futuriste.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#07100d",
+  "theme_color": "#07100d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
