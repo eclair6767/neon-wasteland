@@ -1,589 +1,133 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#07100d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NEON WASTELAND">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>NEON WASTELAND</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07110d">
+<title>NEON WASTELAND V2</title>
 <style>
-:root {
-  --bg:#07100d; --panel:#101d18; --green:#7cff6b;
-  --cyan:#45eaff; --red:#ff5555; --gold:#ffd166;
-  --text:#eaffea;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:Arial,sans-serif; overflow:hidden;
-  touch-action:none;
-}
-button {
-  background:#183328; color:white; border:1px solid #47745b;
-  border-radius:9px; padding:10px; font-weight:bold;
-}
-button:active { background:#356448; }
-#game { width:100vw; height:100dvh; display:flex; flex-direction:column; }
-header {
-  height:48px; display:flex; align-items:center; justify-content:space-between;
-  padding:5px 12px; background:#0b1711; border-bottom:1px solid #31533d;
-}
-.logo { color:var(--green); font-weight:900; letter-spacing:2px; }
-#stats {
-  display:flex; gap:9px; font-size:11px; flex-wrap:wrap;
-}
-#world { flex:1; position:relative; min-height:0; }
-canvas { width:100%; height:100%; display:block; background:#17251c; }
-#message {
-  position:absolute; top:8px; left:50%; transform:translateX(-50%);
-  background:#07100ddd; border:1px solid #47745b; padding:8px 12px;
-  border-radius:8px; font-size:12px; pointer-events:none;
-  text-align:center; max-width:90%;
-}
-#menu {
-  position:absolute; top:8px; right:8px; display:flex; gap:5px;
-}
-#menu button { padding:7px; font-size:11px; }
-#panel {
-  display:none; position:absolute; inset:48px 8px 8px;
-  background:#08130ff5; border:1px solid #47745b; border-radius:12px;
-  padding:12px; overflow:auto; z-index:5;
-}
-#panel h2 { color:var(--green); margin:4px 0 12px; }
-#panel button { margin:3px; }
-#panel .close { float:right; }
-#bottom {
-  min-height:112px; background:#0b1711; border-top:1px solid #31533d;
-  display:flex; justify-content:space-between; align-items:center;
-  padding:8px; gap:8px;
-}
-#controls { display:flex; align-items:center; gap:8px; }
-#stick {
-  width:96px; height:96px; border-radius:50%;
-  border:2px solid #56816a; background:#14291e;
-  position:relative; touch-action:none;
-}
-#nub {
-  position:absolute; width:38px; height:38px; border-radius:50%;
-  background:#7cff6b99; border:2px solid var(--green);
-  left:27px; top:27px;
-}
-.actions { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; }
-.actions button { min-width:65px; min-height:43px; font-size:11px; }
-#tabs { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
-#tabs button { font-size:10px; padding:8px 6px; }
-.bar { height:7px; background:#26372c; border-radius:5px; overflow:hidden; }
-.fill { height:100%; background:var(--green); }
-.item {
-  border:1px solid #355440; border-radius:8px; padding:9px;
-  margin:5px 0; display:flex; justify-content:space-between; gap:8px;
-}
-.small { color:#a7c3ae; font-size:12px; }
-.danger { color:var(--red); }
-.good { color:var(--green); }
-@media (orientation:portrait) {
-  #bottom { min-height:125px; }
-  #stick { width:88px; height:88px; }
-}
+:root{--lime:#a8ff45;--cyan:#5de7df;--panel:rgba(5,14,13,.82);--line:rgba(168,255,69,.35)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07110d;color:#eaffdf;font-family:Arial,Helvetica,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:env(safe-area-inset-top,8px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.brand,.stats,.mission,.controls button,.hint{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 4px 20px #0008}
+.brand{padding:9px 12px;border-radius:10px;font-weight:900;letter-spacing:2px;color:var(--lime);font-size:clamp(12px,2vw,17px)}
+.brand small{display:block;color:#a6b8a8;font-size:9px;letter-spacing:3px;margin-top:3px}
+.stats{padding:8px 10px;border-radius:10px;display:flex;gap:10px;font-size:11px}
+.stat b{color:var(--lime);display:block;font-size:13px;margin-top:3px}
+.mission{position:absolute;top:64px;left:12px;padding:8px 11px;border-radius:9px;font-size:11px;max-width:230px}
+.mission strong{display:block;color:var(--lime);margin-bottom:4px;letter-spacing:1px}
+.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:end;gap:12px}
+.joy{width:112px;height:112px;border-radius:50%;border:1px solid #a8ff4566;background:#07110d88;pointer-events:auto;position:relative;touch-action:none}
+.stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#a8ff45aa;border:2px solid #d9ffb5;left:34px;top:34px;box-shadow:0 0 18px #a8ff4577}
+.controls{display:flex;gap:8px;align-items:end;pointer-events:auto}
+.controls button{color:#eaffdf;border-radius:12px;min-width:62px;height:54px;padding:7px 10px;font-weight:bold;font-size:11px}
+.controls button em{display:block;color:var(--lime);font-style:normal;font-size:17px;margin-bottom:2px}
+.controls button:active{background:#365b23}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:140px;padding:7px 10px;border-radius:8px;font-size:10px;color:#c9d8c6;white-space:nowrap}
+#rotate{display:none;position:fixed;inset:0;background:#07110d;color:#eaffdf;z-index:5;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:bold}
+@media(orientation:portrait){#rotate{display:flex}}
+#toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:#07110dee;color:var(--lime);font-weight:bold;opacity:0;transition:opacity .2s}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:0}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#d9ffb5}
+#crosshair:before{width:18px;height:2px;top:8px}#crosshair:after{height:18px;width:2px;left:8px}
 </style>
 </head>
-
 <body>
-<div id="game">
-<header>
-  <div class="logo">☢ NEON WASTELAND</div>
-  <div id="stats">
-    <span>❤️ <b id="hp">100</b></span>
-    <span>🍖 <b id="food">100</b></span>
-    <span>💧 <b id="water">100</b></span>
-    <span>⚡ <b id="stamina">100</b></span>
-    <span>¢ <b id="credits">100</b></span>
+<div id="game"></div>
+<div id="rotate">↻<br><br>Tourne ton iPhone en mode paysage pour jouer à NEON WASTELAND.</div>
+<div id="hud">
+ <div class="top">
+  <div class="brand">NEON WASTELAND<small>V2 • SURVIVRE. EXPLORER. BÂTIR.</small></div>
+  <div class="stats">
+   <div>PV<b id="hp">100</b></div><div>NIVEAU<b id="level">1</b></div><div>JOUR<b>01</b></div>
   </div>
-</header>
-
-<div id="world">
-  <canvas id="canvas"></canvas>
-  <div id="message">Bienvenue dans les Terres désolées. Explore et construis ton avenir.</div>
-  <div id="menu">
-    <button onclick="openPanel('map')">🗺 Carte</button>
-    <button onclick="openPanel('settings')">⚙</button>
+ </div>
+ <div class="mission"><strong>OBJECTIF ACTUEL</strong>Explore les ruines et reste vigilant. Les pillards sont hostiles.</div>
+ <div class="hint">Joystick : déplacer Kayl • glisse à droite : orienter la caméra</div>
+ <div class="bottom">
+  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
+  <div class="controls">
+   <button id="camera"><em>◉</em>CAMÉRA</button>
+   <button id="aim"><em>⌖</em>VISER</button>
+   <button id="attack"><em>✦</em>TIRER</button>
+   <button id="interact"><em>＋</em>FOUILLER</button>
   </div>
-  <div id="panel">
-    <button class="close" onclick="closePanel()">FERMER ✕</button>
-    <div id="panelContent"></div>
-  </div>
+ </div>
+ <div id="crosshair"></div><div id="toast"></div>
 </div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<div id="bottom">
-  <div id="controls">
-    <div id="stick"><div id="nub"></div></div>
-  </div>
-  <div id="tabs">
-    <button onclick="openPanel('inventory')">🎒 Sac</button>
-    <button onclick="openPanel('craft')">🔧 Fabriquer</button>
-    <button onclick="openPanel('team')">👥 Équipe</button>
-    <button onclick="openPanel('base')">🏠 Base</button>
-    <button onclick="openPanel('factions')">⚔ Factions</button>
-    <button onclick="openPanel('vehicle')">🚙 Véhicule</button>
-  </div>
-  <div class="actions">
-    <button onclick="attack()">🔫 TIRER</button>
-    <button onclick="interact()">✋ ACTION</button>
-    <button onclick="toggleAim()">🎯 VISER</button>
-    <button onclick="jump()">⬆ SAUT</button>
-  </div>
-</div>
-</div>
+const root=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb7ad);
+scene.fog=new THREE.Fog(0x9bb7ad,38,145);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f4ed,0x293329,2.0));
+const sun=new THREE.DirectionalLight(0xffe6bd,2.5);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
 
-<script>
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-function resize() {
-  canvas.width = canvas.clientWidth * devicePixelRatio;
-  canvas.height = canvas.clientHeight * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const groundMat=mat(0x53634a),roadMat=mat(0x303a39),concrete=mat(0x777e76),dark=mat(0x273431),glass=new THREE.MeshStandardMaterial({color:0x5ca7a0,roughness:.22,metalness:.45}),neon=new THREE.MeshStandardMaterial({color:0x9eff42,emissive:0x4c9d13,emissiveIntensity:1.6});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(x,y,z,sx,sy,sz,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
+function building(x,z,w,d,h,seed=0){
+ const base=box(x,h/2,z,w,h,d,concrete);base.rotation.y=(seed%3)*.035;
+ for(let y=2;y<h-1;y+=3.2){for(let xx=-w/2+1;xx<w/2-0.5;xx+=2.5){
+  const win=box(x+xx,y,z-d/2-.025,1.15,1.45,.06,glass,false);
+  if((Math.floor(xx)+y+seed)%3===0)win.material=dark;
+ }}
+ box(x,h+.18,z,w+.2,.35,d+.2,dark);
+ if(seed%2===0){box(x+w*.25,h+1,z-d*.2,.35,1.6,.35,neon,false)}
 }
-window.addEventListener("resize",resize);
-resize();
-
-const initialState = {
-  player:{x:0,y:0,hp:100,food:100,water:100,sleep:100,temp:22,stamina:100,level:1,xp:0},
-  credits:100, iron:40, wood:30, cloth:10, medicine:3, ammo:20,
-  inventory:[], maxSlots:24, maxWeight:30,
-  companions:[
-    {name:"Maya",role:"Médecin",hp:100,active:true},
-    {name:"Darius",role:"Mécanicien",hp:100,active:true},
-    {name:"Raven",role:"Éclaireuse",hp:100,active:true}
-  ],
-  base:{level:1,survivors:12,food:30,water:30,buildings:["Abri"]},
-  faction:{Nomades:0,Sentinelles:0,Forge:-10},
-  territories:{Plaine:true,Ruines:false,Desert:false,Foret:false},
-  vehicle:{owned:true,name:"Éclaireur",fuel:60,storage:20,armor:1,weapon:false},
-  enemies:[],
-  camera:"third",
-  aim:false,
-  day:1,
-  zone:"Plaine",
-  kills:0
-};
-
-let state = JSON.parse(JSON.stringify(initialState));
-let keys = {};
-let joy = {x:0,y:0};
-let messageTimer;
-let lastTime = 0;
-let enemies = [
-  {x:180,y:80,hp:60,alive:true},
-  {x:-180,y:-120,hp:60,alive:true},
-  {x:280,y:-180,hp:60,alive:true}
-];
-
-function save() {
-  localStorage.setItem("neon_wasteland_save",JSON.stringify(state));
-  notify("Sauvegarde effectuée.");
+building(-16,-19,13,10,13,1);building(4,-23,17,12,18,2);building(25,-12,12,14,10,3);building(-28,12,15,12,9,4);building(12,18,18,12,14,5);building(35,25,12,10,17,6);
+box(0,.08,0,9,.16,220,roadMat,false);box(0,.09,0,220,.16,8,roadMat,false);
+for(let z=-95;z<100;z+=8)box(0,.18,z,.18,.025,3.2,mat(0xb7bd8a),false);
+for(let x=-90;x<=90;x+=12){if(Math.abs(x)<20)continue;for(let z=-85;z<=85;z+=18){if(Math.random()>.35)tree(x+(Math.random()-.5)*5,z+(Math.random()-.5)*5)}}
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.2,5),mat(0x514333));trunk.position.set(x,1.1,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),mat(Math.random()>.5?0x405e3c:0x526d42));crown.position.set(x,3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
+// Kayl, silhouette low-poly avec veste sombre et détails lumineux
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,7),mat(0x27343a));body.position.y=1.15;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6),mat(0xc58f6b));head.position.y=2.05;head.castShadow=true;player.add(head);
+const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.7,.28),mat(0x536044));pack.position.set(0,1.25,.48);player.add(pack);
+const stripe=new THREE.Mesh(new THREE.BoxGeometry(.08,.75,.51),neon);stripe.position.set(.27,1.25,0);player.add(stripe);
+const feet=new THREE.Group();player.add(feet);
+player.position.set(0,0,5);
+const enemies=[];
+function enemy(x,z){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,3,6),mat(0x75463b));torso.position.y=1.05;g.add(torso);const h=new THREE.Mesh(new THREE.SphereGeometry(.29,7,5),mat(0xb98265));h.position.y=1.9;g.add(h);g.position.set(x,0,z);scene.add(g);enemies.push({g,hp:100,alive:true});}
+enemy(-8,-9);enemy(15,-4);enemy(27,14);enemy(-25,23);
+let yaw=0,pitch=.12,firstPerson=false,aiming=false,hp=100,xp=0,level=1;
+const cameraOffset=new THREE.Vector3(0,4.2,8);
+function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,firstPerson?1.8:1.5,0));const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));if(firstPerson){camera.position.copy(target).add(new THREE.Vector3(0,.2,0));}else{camera.position.copy(target).add(new THREE.Vector3(-dir.x*cameraOffset.z, cameraOffset.y, -dir.z*cameraOffset.z));}camera.lookAt(target.clone().add(new THREE.Vector3(Math.sin(yaw)*4,Math.sin(pitch)*4,Math.cos(yaw)*4)));camera.fov=aiming?42:65;camera.updateProjectionMatrix();document.querySelector('#crosshair').style.opacity=aiming?1:0;body.visible=!firstPerson;}
+let moveX=0,moveY=0,keys={};let joyActive=false,lastX=0,lastY=0;
+const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');
+joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(35,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveX=Math.cos(a)*len/35;moveY=Math.sin(a)*len/35;stick.style.transform=`translate(${moveX*35}px,${moveY*35}px)`}
+function joyEnd(){joyActive=false;moveX=moveY=0;stick.style.transform='translate(0,0)'}
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.48){lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons&&e.clientX>innerWidth*.48){yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.5,.7);lastX=e.clientX;lastY=e.clientY}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.querySelector('#camera').onclick=()=>{firstPerson=!firstPerson;showToast(firstPerson?'Vue première personne':'Vue troisième personne')};
+document.querySelector('#aim').onclick=()=>{aiming=!aiming;if(aiming)firstPerson=true;updateCamera()};
+document.querySelector('#attack').onclick=()=>{let target=null,best=18;for(const e of enemies){if(!e.alive)continue;const d=e.g.position.distanceTo(player.position);if(d<best){const to=e.g.position.clone().sub(player.position).normalize();const facing=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));if(to.dot(facing)>.45){best=d;target=e}}}if(target){target.hp-=55;showToast('PILLARD : -55 PV');if(target.hp<=0){target.alive=false;scene.remove(target.g);xp+=25;if(xp>=level*100){xp=0;level++;document.querySelector('#level').textContent=level;showToast('NIVEAU '+level+' ATTEINT')}}}else showToast('Aucune cible devant toi')};
+document.querySelector('#interact').onclick=()=>{showToast('Zone fouillée : ressources à intégrer dans la prochaine mise à jour')};
+function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.style.opacity=0,1500)}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ let mx=moveX+(keys.d?1:0)-(keys.a?1:0),my=moveY+(keys.s?1:0)-(keys.w?1:0);const len=Math.hypot(mx,my);if(len>1){mx/=len;my/=len}
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ player.position.addScaledVector(forward,my*7*dt);player.position.addScaledVector(right,mx*7*dt);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-100,100);player.position.z=THREE.MathUtils.clamp(player.position.z,-100,100);
+ if(len>.05){player.rotation.y=Math.atan2(-forward.x*my+right.x*mx,-forward.z*my+right.z*mx)}
+ for(const e of enemies){if(!e.alive)continue;const d=e.g.position.distanceTo(player.position);if(d<13){const v=player.position.clone().sub(e.g.position);v.y=0;v.normalize();e.g.position.addScaledVector(v,dt*.7);e.g.lookAt(player.position.x,0,player.position.z);if(d<1.6&&Math.random()<.006){hp=Math.max(0,hp-5);document.querySelector('#hp').textContent=hp;showToast('Tu es touché !')}}}
+ updateCamera();renderer.render(scene,camera);
 }
-function load() {
-  const saved = localStorage.getItem("neon_wasteland_save");
-  if(saved) {
-    try { state = {...state,...JSON.parse(saved)}; }
-    catch(e) { console.warn("Sauvegarde illisible"); }
-  }
-}
-function notify(text) {
-  const el=document.getElementById("message");
-  el.textContent=text; el.style.display="block";
-  clearTimeout(messageTimer);
-  messageTimer=setTimeout(()=>el.style.display="none",2600);
-}
-function updateHUD() {
-  ["hp","food","water","stamina","credits"].forEach(id=>{
-    document.getElementById(id).textContent=
-      id==="credits"?state.credits:Math.round(state.player[id]);
-  });
-}
-function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
-
-function draw() {
-  const w=canvas.clientWidth,h=canvas.clientHeight;
-  ctx.clearRect(0,0,w,h);
-  ctx.save();
-  const zoom=state.aim?1.7:1;
-  ctx.translate(w/2,h/2);
-  ctx.scale(zoom,zoom);
-  ctx.translate(-state.player.x,-state.player.y);
-
-  // Terrain et grille
-  ctx.fillStyle="#1a3022";
-  ctx.fillRect(-1500,-1500,3000,3000);
-  ctx.strokeStyle="#294632"; ctx.lineWidth=1;
-  for(let x=-1500;x<1500;x+=60) {
-    ctx.beginPath();ctx.moveTo(x,-1500);ctx.lineTo(x,1500);ctx.stroke();
-  }
-  for(let y=-1500;y<1500;y+=60) {
-    ctx.beginPath();ctx.moveTo(-1500,y);ctx.lineTo(1500,y);ctx.stroke();
-  }
-
-  // Bâtiments et ruines
-  for(let i=0;i<18;i++) {
-    const x=(i*173)%1100-550, y=(i*239)%1000-500;
-    ctx.fillStyle=i%2?"#45534a":"#38483d";
-    ctx.fillRect(x,y,48,38);
-    ctx.strokeStyle="#91a88e";ctx.strokeRect(x,y,48,38);
-  }
-
-  // Ressources
-  for(let i=0;i<24;i++) {
-    const x=(i*131)%900-450,y=(i*197)%850-425;
-    ctx.fillStyle=i%3===0?"#a5a5a5":i%3===1?"#a47a4d":"#70b86b";
-    ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
-  }
-
-  // Ennemis
-  enemies.forEach(e=>{
-    if(!e.alive)return;
-    ctx.fillStyle="#d94a4a";
-    ctx.beginPath();ctx.arc(e.x,e.y,13,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#fff";ctx.fillRect(e.x-12,e.y-22,24,3);
-    ctx.fillStyle="#ff5555";ctx.fillRect(e.x-12,e.y-22,24*(e.hp/60),3);
-  });
-
-  // Compagnons
-  state.companions.filter(c=>c.active).forEach((c,i)=>{
-    ctx.fillStyle=["#48d9ff","#e7c35c","#bd7cff"][i];
-    ctx.beginPath();
-    ctx.arc(state.player.x+(i-1)*23,state.player.y+25,8,0,Math.PI*2);
-    ctx.fill();
-  });
-
-  // Kayl
-  ctx.fillStyle="#7cff6b";
-  ctx.beginPath();ctx.arc(state.player.x,state.player.y,13,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#07100d";
-  ctx.fillRect(state.player.x-4,state.player.y-3,8,5);
-
-  ctx.restore();
-
-  ctx.fillStyle="#c6e7c9";ctx.font="12px Arial";
-  ctx.fillText("Zone : "+state.zone,12,18);
-  ctx.fillText("Jour "+state.day,12,35);
-  ctx.fillText("Kayl • Niveau "+state.player.level,12,52);
-}
-
-function move(dx,dy) {
-  const p=state.player;
-  const speed=state.vehicle.owned && driving?3.5:2.2;
-  p.x+=dx*speed;p.y+=dy*speed;
-}
-let driving=false;
-let jumping=false;
-
-function loop(time) {
-  const dt=Math.min((time-lastTime)/1000,0.05)||0;
-  lastTime=time;
-  let dx=joy.x,dy=joy.y;
-  if(keys["ArrowUp"]||keys["z"]||keys["w"])dy-=1;
-  if(keys["ArrowDown"]||keys["s"])dy+=1;
-  if(keys["ArrowLeft"]||keys["q"]||keys["a"])dx-=1;
-  if(keys["ArrowRight"]||keys["d"])dx+=1;
-  const len=Math.hypot(dx,dy)||1;
-  if(dx||dy)move(dx/len,dy/len);
-
-  state.player.stamina=Math.min(100,state.player.stamina+dt*1.5);
-  updateHUD();draw();
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-window.addEventListener("keydown",e=>{keys[e.key]=true;});
-window.addEventListener("keyup",e=>{keys[e.key]=false;});
-
-const stick=document.getElementById("stick");
-const nub=document.getElementById("nub");
-let stickPointer=null;
-function setStick(e) {
-  const r=stick.getBoundingClientRect();
-  let x=e.clientX-(r.left+r.width/2);
-  let y=e.clientY-(r.top+r.height/2);
-  const max=29, len=Math.hypot(x,y);
-  if(len>max){x=x/len*max;y=y/len*max;}
-  joy.x=x/max;joy.y=y/max;
-  nub.style.transform=`translate(${x}px,${y}px)`;
-}
-stick.addEventListener("pointerdown",e=>{
-  stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e);
-});
-stick.addEventListener("pointermove",e=>{
-  if(e.pointerId===stickPointer)setStick(e);
-});
-function resetStick(){
-  stickPointer=null;joy={x:0,y:0};nub.style.transform="translate(0,0)";
-}
-stick.addEventListener("pointerup",resetStick);
-stick.addEventListener("pointercancel",resetStick);
-
-function attack() {
-  const p=state.player;
-  if(state.ammo<=0){notify("Plus de munitions.");return;}
-  state.ammo--;
-  let target=null,best=95;
-  enemies.forEach(e=>{
-    if(!e.alive)return;
-    const d=distance(p,e);
-    if(d<best){best=d;target=e;}
-  });
-  if(target) {
-    target.hp-=55;
-    notify("Tir réussi : 55 dégâts !");
-    if(target.hp<=0) {
-      target.alive=false;state.kills++;state.credits+=15;
-      state.player.xp+=25;
-      notify("Pillard éliminé. +15 crédits et +25 XP.");
-      if(state.player.xp>=100) {
-        state.player.level++;state.player.xp-=100;
-        notify("Niveau supérieur !");
-      }
-    }
-  } else notify("Aucun ennemi à portée.");
-  updateHUD();
-}
-function interact() {
-  let r=Math.random();
-  if(r<.35){state.iron+=5;notify("+5 fer récupéré.");}
-  else if(r<.65){state.wood+=5;notify("+5 bois récupéré.");}
-  else if(r<.85){state.credits+=10;notify("+10 crédits trouvés.");}
-  else {state.cloth+=2;notify("+2 tissus récupérés.");}
-  save();
-}
-function jump(){jumping=true;notify("Kayl saute.");setTimeout(()=>jumping=false,400);}
-function toggleAim() {
-  state.aim=!state.aim;
-  if(state.aim)state.camera="first";
-  notify(state.aim?"Visée : caméra rapprochée.":"Caméra normale.");
-}
-function toggleCamera() {
-  state.camera=state.camera==="third"?"first":"third";
-  notify("Caméra : "+(state.camera==="first"?"première personne":"troisième personne"));
-}
-
-function openPanel(type) {
-  const panel=document.getElementById("panel");
-  const content=document.getElementById("panelContent");
-  panel.style.display="block";
-  let html="";
-  const btn=(label,fn)=>`<button onclick="${fn}">${label}</button>`;
-
-  if(type==="inventory") {
-    html="<h2>🎒 Inventaire de Kayl</h2>";
-    html+=`<p>24 emplacements • Charge maximale : 30 kg</p>
-    <p>Fer : ${state.iron} • Bois : ${state.wood} • Tissu : ${state.cloth}</p>
-    <p>Munitions : ${state.ammo} • Médicaments : ${state.medicine}</p>
-    <p>Crédits : ${state.credits}</p>`;
-    html+=btn("Utiliser un médicament","useMedicine()");
-    html+=btn("Manger","eat()");
-    html+=btn("Boire","drink()");
-  }
-
-  if(type==="craft") {
-    html="<h2>🔧 Fabrication</h2>";
-    html+=`<div class="item"><span>Fusil artisanal<br><small>55 dégâts par tir</small></span>
-    ${btn("Fabriquer","craftGun()")}</div>`;
-    html+="<p>Coût : 25 fer et 100 crédits.</p>";
-    html+=`<div class="item"><span>Médicament</span>${btn("Fabriquer","craftMed()")}</div>`;
-    html+="<p>Coût : 5 tissus et 10 crédits.</p>";
-    html+=`<div class="item"><span>Munitions (10)</span>${btn("Fabriquer","craftAmmo()")}</div>`;
-    html+="<p>Coût : 5 fer et 10 crédits.</p>";
-  }
-
-  if(type==="team") {
-    html="<h2>👥 Équipe de Kayl</h2>";
-    state.companions.forEach((c,i)=>{
-      html+=`<div class="item"><span><b>${c.name}</b><br>${c.role}<br>PV : ${c.hp}</span>
-      <span>${c.active?"ACTIF":"AU REPOS"}</span></div>`;
-    });
-    html+="<p>3 compagnons actifs avec Kayl.</p>";
-  }
-
-  if(type==="base") {
-    html="<h2>🏠 Communauté</h2>";
-    html+=`<p>Niveau de base : ${state.base.level}</p>
-    <p>Survivants : ${state.base.survivors}</p>
-    <p>Capacité : illimitée</p>
-    <p>Réserves : ${state.base.food} nourriture, ${state.base.water} eau.</p>`;
-    html+=btn("Recruter un survivant (50 crédits)","recruit()");
-    html+=btn("Construire un dortoir (30 bois)","build('Dortoir',30)");
-    html+=btn("Construire une infirmerie (25 fer)","build('Infirmerie',25)");
-    html+=btn("Construire un atelier (25 fer)","build('Atelier',25)");
-    html+=btn("Construire une cantine (20 bois)","build('Cantine',20)");
-  }
-
-  if(type==="factions") {
-    html="<h2>⚔ Factions</h2>";
-    for(const f in state.faction) {
-      html+=`<div class="item"><b>${f}</b><span>Réputation : ${state.faction[f]}</span></div>`;
-    }
-    html+="<p>Les relations évoluent selon tes décisions. Les factions peuvent entrer en guerre et conquérir des territoires.</p>";
-    html+=btn("Aider les Nomades (+10)","reputation('Nomades',10)");
-    html+=btn("Aider les Sentinelles (+10)","reputation('Sentinelles',10)");
-    html+=btn("Provoquer la Forge (-10)","reputation('Forge',-10)");
-    html+=btn("Voir les territoires","openPanel('map')");
-  }
-
-  if(type==="vehicle") {
-    html="<h2>🚙 Véhicule</h2>";
-    html+=`<p>${state.vehicle.name}</p><p>Carburant : ${state.vehicle.fuel}%</p>
-    <p>Stockage : ${state.vehicle.storage} kg</p>
-    <p>Blindage : niveau ${state.vehicle.armor}</p>
-    <p>Arme montée : ${state.vehicle.weapon?"Oui":"Non"}</p>`;
-    html+=btn(driving?"Arrêter le véhicule":"Conduire","drive()");
-    html+=btn("Personnaliser (+50 crédits)","customize()");
-    html+=btn("Ajouter une arme montée (30 fer, 100 crédits)","mountWeapon()");
-    html+=btn("Faire le plein (20 crédits)","refuel()");
-    html+=btn("Combattre avec le véhicule","vehicleAttack()");
-  }
-
-  if(type==="map") {
-    html="<h2>🗺 Carte du monde</h2>";
-    html+=`<p>Zone actuelle : ${state.zone}</p>`;
-    ["Plaine","Ruines","Desert","Foret"].forEach(z=>{
-      html+=`<div class="item"><span>${z} ${state.territories[z]?"✓":"🔒"}</span>
-      ${btn("Explorer","travel('"+z+"')")}</div>`;
-    });
-  }
-
-  if(type==="settings") {
-    html="<h2>⚙ Paramètres</h2>";
-    html+=btn("Sauvegarder","save()");
-    html+=btn("Charger la sauvegarde","loadAndRefresh()");
-    html+=btn("Changer de caméra","toggleCamera()");
-    html+=btn("Nouvelle sauvegarde","newSave()");
-    html+="<p>3 emplacements de sauvegarde sont prévus dans cette version.</p>";
-  }
-
-  content.innerHTML=html;
-}
-function closePanel(){document.getElementById("panel").style.display="none";}
-
-function useMedicine(){
-  if(state.medicine<=0)return notify("Aucun médicament.");
-  state.medicine--;state.player.hp=Math.min(100,state.player.hp+35);
-  refreshPanel();
-}
-function eat(){
-  state.player.food=Math.min(100,state.player.food+30);
-  notify("Tu as mangé.");refreshPanel();
-}
-function drink(){
-  state.player.water=Math.min(100,state.player.water+35);
-  notify("Tu as bu.");refreshPanel();
-}
-function craftGun(){
-  if(state.iron<25||state.credits<100)return notify("Ressources insuffisantes.");
-  state.iron-=25;state.credits-=100;state.ammo+=10;
-  notify("Fusil artisanal fabriqué : 55 dégâts par tir.");
-  refreshPanel();
-}
-function craftMed(){
-  if(state.cloth<5||state.credits<10)return notify("Ressources insuffisantes.");
-  state.cloth-=5;state.credits-=10;state.medicine++;
-  refreshPanel();
-}
-function craftAmmo(){
-  if(state.iron<5||state.credits<10)return notify("Ressources insuffisantes.");
-  state.iron-=5;state.credits-=10;state.ammo+=10;
-  refreshPanel();
-}
-function recruit(){
-  if(state.credits<50)return notify("Pas assez de crédits.");
-  state.credits-=50;state.base.survivors++;
-  refreshPanel();
-}
-function build(name,cost){
-  const material=name==="Dortoir"||name==="Cantine"?"wood":"iron";
-  if(state[material]<cost)return notify("Matériaux insuffisants.");
-  state[material]-=cost;state.base.buildings.push(name);
-  state.base.level++;
-  refreshPanel();
-}
-function reputation(name,value){
-  state.faction[name]=Math.max(-100,Math.min(100,state.faction[name]+value));
-  refreshPanel();
-}
-function travel(zone){
-  if(zone!=="Plaine"&&!state.territories[zone]) {
-    if(state.player.level<2)return notify("Niveau 2 requis pour cette zone.");
-    state.territories[zone]=true;
-  }
-  state.zone=zone;state.player.x=0;state.player.y=0;
-  enemies.forEach(e=>{e.alive=true;e.hp=60;});
-  notify("Tu explores : "+zone);
-  closePanel();
-}
-function drive(){
-  if(!state.vehicle.owned)return notify("Aucun véhicule.");
-  if(state.vehicle.fuel<=0)return notify("Plus de carburant.");
-  driving=!driving;notify(driving?"Tu conduis.":"Tu descends du véhicule.");
-  closePanel();
-}
-function customize(){
-  if(state.credits<50)return notify("Pas assez de crédits.");
-  state.credits-=50;state.vehicle.armor++;
-  refreshPanel();
-}
-function mountWeapon(){
-  if(state.iron<30||state.credits<100)return notify("Ressources insuffisantes.");
-  state.iron-=30;state.credits-=100;state.vehicle.weapon=true;
-  refreshPanel();
-}
-function refuel(){
-  if(state.credits<20)return notify("Pas assez de crédits.");
-  state.credits-=20;state.vehicle.fuel=100;refreshPanel();
-}
-function vehicleAttack(){
-  if(!state.vehicle.weapon)return notify("Aucune arme montée.");
-  const e=enemies.find(e=>e.alive&&distance(state.player,e)<180);
-  if(e){e.hp-=80;if(e.hp<=0){e.alive=false;state.kills++;state.credits+=15;}notify("Arme du véhicule : attaque !");}
-  else notify("Aucune cible à portée.");
-}
-function refreshPanel(){
-  const p=document.getElementById("panel");
-  const wasOpen=p.style.display==="block";
-  if(wasOpen)openPanel("inventory");
-  updateHUD();save();
-}
-function loadAndRefresh(){load();updateHUD();closePanel();notify("Sauvegarde chargée.");}
-function newSave(){
-  if(!confirm("Effacer la sauvegarde actuelle ?"))return;
-  state=JSON.parse(JSON.stringify(initialState));
-  save();updateHUD();closePanel();notify("Nouvelle partie.");
-}
-
-// Survie : les besoins diminuent progressivement.
-setInterval(()=>{
-  state.player.food=Math.max(0,state.player.food-0.18);
-  state.player.water=Math.max(0,state.player.water-0.28);
-  state.player.sleep=Math.max(0,state.player.sleep-0.08);
-  if(state.player.food===0||state.player.water===0||state.player.sleep===0)
-    state.player.hp=Math.max(0,state.player.hp-1);
-  if(state.player.hp===0)notify("Kayl est à terre. La partie continue après récupération.");
-  if(driving&&state.vehicle.fuel>0)state.vehicle.fuel=Math.max(0,state.vehicle.fuel-1);
-  updateHUD();
-},5000);
-
-setInterval(()=>save(),30000);
-
-load();
-updateHUD();
-if("serviceWorker" in navigator) {
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js")
-    .catch(err=>console.log("Service worker :",err)));
-}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+updateCamera();animate();
 </script>
-</body>
-</html>
+</body></html>
